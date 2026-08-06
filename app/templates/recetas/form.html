@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Editar receta' if receta else 'Nueva receta' }}{% endblock %}
+{% block content %}
+  <h1>{{ 'Editar receta' if receta else 'Nueva receta' }}</h1>
+  <p class="subtitle">Cliente: <a href="{{ url_for('main.ver_cliente', cliente_id=cliente.id) }}">{{ cliente.nombre_completo }}</a></p>
+
+  <form class="stacked card" method="post">
+    <div class="form-row">
+      <div>
+        <label for="fecha">Fecha</label>
+        <input type="date" id="fecha" name="fecha" value="{{ receta.fecha.isoformat() if receta else '' }}">
+      </div>
+      <div>
+        <label for="doctor">Doctor / optometrista</label>
+        <input type="text" id="doctor" name="doctor" value="{{ receta.doctor if receta else '' }}">
+      </div>
+      <div>
+        <label for="tipo_lente">Tipo de lente</label>
+        <select id="tipo_lente" name="tipo_lente">
+          <option value="">—</option>
+          {% for t in tipos_lente %}
+            <option value="{{ t }}" {{ 'selected' if receta and receta.tipo_lente == t }}>{{ t }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div class="eye-grid">
+      <div>
+        <h3>Ojo derecho (OD)</h3>
+        <label for="od_esfera">Esfera</label>
+        <input type="text" id="od_esfera" name="od_esfera" value="{{ receta.od_esfera if receta else '' }}">
+        <label for="od_cilindro">Cilindro</label>
+        <input type="text" id="od_cilindro" name="od_cilindro" value="{{ receta.od_cilindro if receta else '' }}">
+        <label for="od_eje">Eje</label>
+        <input type="text" id="od_eje" name="od_eje" value="{{ receta.od_eje if receta else '' }}">
+        <label for="od_adicion">Adición</label>
+        <input type="text" id="od_adicion" name="od_adicion" value="{{ receta.od_adicion if receta else '' }}">
+      </div>
+      <div>
+        <h3>Ojo izquierdo (OI)</h3>
+        <label for="oi_esfera">Esfera</label>
+        <input type="text" id="oi_esfera" name="oi_esfera" value="{{ receta.oi_esfera if receta else '' }}">
+        <label for="oi_cilindro">Cilindro</label>
+        <input type="text" id="oi_cilindro" name="oi_cilindro" value="{{ receta.oi_cilindro if receta else '' }}">
+        <label for="oi_eje">Eje</label>
+        <input type="text" id="oi_eje" name="oi_eje" value="{{ receta.oi_eje if receta else '' }}">
+        <label for="oi_adicion">Adición</label>
+        <input type="text" id="oi_adicion" name="oi_adicion" value="{{ receta.oi_adicion if receta else '' }}">
+      </div>
+    </div>
+
+    <label for="distancia_pupilar">Distancia pupilar (DP)</label>
+    <input type="text" id="distancia_pupilar" name="distancia_pupilar" value="{{ receta.distancia_pupilar if receta else '' }}">
+
+    <label for="observaciones">Observaciones</label>
+    <textarea id="observaciones" name="observaciones">{{ receta.observaciones if receta else '' }}</textarea>
+
+    <div class="form-actions">
+      <button class="btn" type="submit">Guardar</button>
+      <a class="btn btn-secondary" href="{{ url_for('main.ver_cliente', cliente_id=cliente.id) }}">Cancelar</a>
+    </div>
+  </form>
+{% endblock %}

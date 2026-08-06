@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Editar orden' if orden else 'Nueva orden' }}{% endblock %}
+{% block content %}
+  {% set data = form or orden %}
+  <h1>{{ 'Editar orden' if orden else 'Nueva orden' }}</h1>
+  <p class="subtitle">Cliente: <a href="{{ url_for('main.ver_cliente', cliente_id=cliente.id) }}">{{ cliente.nombre_completo }}</a></p>
+
+  <form class="stacked card" method="post">
+    <div class="form-row">
+      <div>
+        <label for="tipo_servicio">Tipo de servicio *</label>
+        <select id="tipo_servicio" name="tipo_servicio" required>
+          <option value="">Seleccionar…</option>
+          {% for t in tipos_servicio %}
+            <option value="{{ t }}" {{ 'selected' if data and data.tipo_servicio == t }}>{{ t }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="estado">Estado</label>
+        <select id="estado" name="estado">
+          {% for e in estados %}
+            <option value="{{ e }}" {{ 'selected' if (data and data.estado == e) or (not data and e == 'Pendiente') }}>{{ e }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="receta_id">Receta asociada (opcional)</label>
+        <select id="receta_id" name="receta_id">
+          <option value="">Ninguna</option>
+          {% for r in cliente.recetas %}
+            <option value="{{ r.id }}" {{ 'selected' if orden and orden.receta_id == r.id }}>Receta del {{ r.fecha|fecha }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <label for="descripcion">Descripción del trabajo</label>
+    <textarea id="descripcion" name="descripcion">{{ orden.descripcion if orden else '' }}</textarea>
+
+    <div class="form-row">
+      <div>
+        <label for="fecha_ingreso">Fecha de ingreso</label>
+        <input type="date" id="fecha_ingreso" name="fecha_ingreso"
+               value="{{ orden.fecha_ingreso.isoformat() if orden else '' }}">
+      </div>
+      <div>
+        <label for="fecha_entrega_estimada">Entrega estimada</label>
+        <input type="date" id="fecha_entrega_estimada" name="fecha_entrega_estimada"
+               value="{{ orden.fecha_entrega_estimada.isoformat() if orden and orden.fecha_entrega_estimada else '' }}">
+      </div>
+      {% if orden %}
+      <div>
+        <label for="fecha_entrega_real">Entrega real</label>
+        <input type="date" id="fecha_entrega_real" name="fecha_entrega_real"
+               value="{{ orden.fecha_entrega_real.isoformat() if orden.fecha_entrega_real else '' }}">
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="form-row">
+      <div>
+        <label for="costo">Costo total</label>
+        <input type="number" step="0.01" id="costo" name="costo" value="{{ orden.costo if orden and orden.costo is not none else '' }}">
+      </div>
+      <div>
+        <label for="anticipo">Anticipo</label>
+        <input type="number" step="0.01" id="anticipo" name="anticipo" value="{{ orden.anticipo if orden and orden.anticipo is not none else '' }}">
+      </div>
+    </div>
+
+    <label for="notas">Notas internas</label>
+    <textarea id="notas" name="notas">{{ orden.notas if orden else '' }}</textarea>
+
+    <div class="form-actions">
+      <button class="btn" type="submit">Guardar</button>
+      <a class="btn btn-secondary" href="{{ url_for('main.ver_cliente', cliente_id=cliente.id) }}">Cancelar</a>
+    </div>
+  </form>
+{% endblock %}

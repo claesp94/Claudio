@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Órdenes de servicio{% endblock %}
+{% block content %}
+  <div class="page-header">
+    <div>
+      <h1>Órdenes de servicio</h1>
+      <p class="subtitle">{{ ordenes|length }} resultado(s)</p>
+    </div>
+  </div>
+
+  <form class="search-form" method="get">
+    <input type="text" name="q" placeholder="Buscar por cliente" value="{{ q }}">
+    <select name="estado">
+      <option value="">Todos los estados</option>
+      {% for e in estados %}
+        <option value="{{ e }}" {{ 'selected' if e == estado }}>{{ e }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn btn-secondary" type="submit">Filtrar</button>
+    {% if q or estado %}<a class="btn btn-secondary" href="{{ url_for('main.listar_ordenes') }}">Limpiar</a>{% endif %}
+  </form>
+
+  {% if ordenes %}
+    <table>
+      <thead>
+        <tr><th>Cliente</th><th>Servicio</th><th>Ingreso</th><th>Entrega estimada</th><th>Estado</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for o in ordenes %}
+          <tr>
+            <td><a href="{{ url_for('main.ver_cliente', cliente_id=o.cliente.id) }}">{{ o.cliente.nombre_completo }}</a></td>
+            <td>{{ o.tipo_servicio }}</td>
+            <td>{{ o.fecha_ingreso|fecha }}</td>
+            <td>{{ o.fecha_entrega_estimada|fecha if o.fecha_entrega_estimada else '—' }}</td>
+            <td><span class="badge badge-{{ o.estado|lower|replace(' ', '-') }}">{{ o.estado }}</span></td>
+            <td><a href="{{ url_for('main.editar_orden', orden_id=o.id) }}">Editar</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <div class="card empty">No se encontraron órdenes.</div>
+  {% endif %}
+{% endblock %}
