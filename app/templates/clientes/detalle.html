@@ -72,7 +72,7 @@
             <td>{{ o.tipo_servicio }}</td>
             <td><span class="badge badge-{{ o.estado|lower|replace(' ', '-') }}">{{ o.estado }}</span></td>
             <td>{{ o.fecha_entrega_estimada|fecha if o.fecha_entrega_estimada else '—' }}</td>
-            <td>{{ '$%.2f'|format(o.saldo) if o.costo is not none else '—' }}</td>
+            <td>{{ o.saldo|gs if o.costo is not none else '—' }}</td>
             <td>
               <a href="{{ url_for('main.editar_orden', orden_id=o.id) }}">Editar</a>
               <form class="inline-form" method="post" action="{{ url_for('main.eliminar_orden', orden_id=o.id) }}"

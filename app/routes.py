@@ -21,11 +21,11 @@ def parse_date(value):
     return datetime.strptime(value, "%Y-%m-%d").date()
 
 
-def parse_decimal(value):
+def parse_entero(value):
     if value is None or value == "":
         return None
     try:
-        return float(value)
+        return round(float(value))
     except ValueError:
         return None
 
@@ -35,6 +35,13 @@ def format_fecha(value):
     if not value:
         return ""
     return value.strftime("%d/%m/%Y")
+
+
+@bp.app_template_filter("gs")
+def format_gs(value):
+    if value is None:
+        return "—"
+    return "Gs. " + f"{round(value):,}".replace(",", ".")
 
 
 @bp.route("/")
@@ -264,8 +271,8 @@ def nueva_orden(cliente_id):
             estado=request.form.get("estado", "Pendiente"),
             fecha_ingreso=parse_date(request.form.get("fecha_ingreso")) or date.today(),
             fecha_entrega_estimada=parse_date(request.form.get("fecha_entrega_estimada")),
-            costo=parse_decimal(request.form.get("costo")),
-            anticipo=parse_decimal(request.form.get("anticipo")),
+            costo=parse_entero(request.form.get("costo")),
+            anticipo=parse_entero(request.form.get("anticipo")),
             notas=request.form.get("notas", "").strip(),
         )
         db.session.add(orden)
@@ -308,8 +315,8 @@ def editar_orden(orden_id):
         orden.fecha_ingreso = parse_date(request.form.get("fecha_ingreso")) or orden.fecha_ingreso
         orden.fecha_entrega_estimada = parse_date(request.form.get("fecha_entrega_estimada"))
         orden.fecha_entrega_real = parse_date(request.form.get("fecha_entrega_real"))
-        orden.costo = parse_decimal(request.form.get("costo"))
-        orden.anticipo = parse_decimal(request.form.get("anticipo"))
+        orden.costo = parse_entero(request.form.get("costo"))
+        orden.anticipo = parse_entero(request.form.get("anticipo"))
         orden.notas = request.form.get("notas", "").strip()
 
         if orden.estado == "Entregado" and not orden.fecha_entrega_real:

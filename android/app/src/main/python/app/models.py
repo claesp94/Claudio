@@ -95,8 +95,8 @@ class Orden(db.Model):
     fecha_entrega_estimada = db.Column(db.Date)
     fecha_entrega_real = db.Column(db.Date)
 
-    costo = db.Column(db.Numeric(10, 2))
-    anticipo = db.Column(db.Numeric(10, 2))
+    costo = db.Column(db.Integer)
+    anticipo = db.Column(db.Integer)
     notas = db.Column(db.Text)
 
     @property
