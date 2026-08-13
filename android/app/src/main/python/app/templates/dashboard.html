@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Inicio{% endblock %}
+{% block content %}
+  <h1>Panel general</h1>
+  <p class="subtitle">Resumen de clientes y órdenes de servicio.</p>
+
+  <div class="stats">
+    <div class="card stat">
+      <div class="stat-value">{{ total_clientes }}</div>
+      <div class="stat-label">Clientes registrados</div>
+    </div>
+    <div class="card stat">
+      <div class="stat-value">{{ ordenes_pendientes }}</div>
+      <div class="stat-label">Órdenes pendientes / en proceso</div>
+    </div>
+    <div class="card stat">
+      <div class="stat-value">{{ ordenes_listas }}</div>
+      <div class="stat-label">Listas para entrega</div>
+    </div>
+  </div>
+
+  <div class="section-header">
+    <h2>Órdenes recientes</h2>
+    <a class="btn btn-secondary btn-sm" href="{{ url_for('main.listar_ordenes') }}">Ver todas</a>
+  </div>
+
+  {% if ordenes_recientes %}
+    <table>
+      <thead>
+        <tr><th>Cliente</th><th>Servicio</th><th>Ingreso</th><th>Estado</th></tr>
+      </thead>
+      <tbody>
+        {% for orden in ordenes_recientes %}
+          <tr>
+            <td><a href="{{ url_for('main.ver_cliente', cliente_id=orden.cliente.id) }}">{{ orden.cliente.nombre_completo }}</a></td>
+            <td>{{ orden.tipo_servicio }}</td>
+            <td>{{ orden.fecha_ingreso|fecha }}</td>
+            <td><span class="badge badge-{{ orden.estado|lower|replace(' ', '-') }}">{{ orden.estado }}</span></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <div class="card empty">Todavía no hay órdenes de servicio registradas.</div>
+  {% endif %}
+
+  <div class="form-actions">
+    <a class="btn" href="{{ url_for('main.nuevo_cliente') }}">+ Nuevo cliente</a>
+  </div>
+{% endblock %}

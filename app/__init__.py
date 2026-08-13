@@ -3,10 +3,11 @@ from flask import Flask
 from .models import db
 
 
-def create_app():
+def create_app(instance_dir=None):
     app = Flask(__name__)
-    base_dir = os.path.abspath(os.path.dirname(os.path.dirname(__file__)))
-    instance_dir = os.path.join(base_dir, "instance")
+    if instance_dir is None:
+        base_dir = os.path.abspath(os.path.dirname(os.path.dirname(__file__)))
+        instance_dir = os.path.join(base_dir, "instance")
     os.makedirs(instance_dir, exist_ok=True)
 
     app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-secret-key")

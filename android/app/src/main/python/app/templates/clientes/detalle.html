@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}{{ cliente.nombre_completo }}{% endblock %}
+{% block content %}
+  <div class="page-header">
+    <div>
+      <h1>{{ cliente.nombre_completo }}</h1>
+      <p class="subtitle">Cliente desde {{ cliente.fecha_registro|fecha }}</p>
+    </div>
+    <div class="form-actions" style="margin-top:0;">
+      <a class="btn btn-secondary" href="{{ url_for('main.editar_cliente', cliente_id=cliente.id) }}">Editar</a>
+      <form class="inline-form" method="post" action="{{ url_for('main.eliminar_cliente', cliente_id=cliente.id) }}"
+            onsubmit="return confirm('¿Eliminar este cliente junto con sus recetas y órdenes?');">
+        <button class="btn btn-danger" type="submit">Eliminar</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="card detail-grid">
+    <div><div class="label">Teléfono</div><div class="value">{{ cliente.telefono or '—' }}</div></div>
+    <div><div class="label">Email</div><div class="value">{{ cliente.email or '—' }}</div></div>
+    <div><div class="label">Dirección</div><div class="value">{{ cliente.direccion or '—' }}</div></div>
+    {% if cliente.notas %}
+      <div style="grid-column: 1/-1;"><div class="label">Notas</div><div class="value">{{ cliente.notas }}</div></div>
+    {% endif %}
+  </div>
+
+  <div class="section-header">
+    <h2>Recetas</h2>
+    <a class="btn btn-sm" href="{{ url_for('main.nueva_receta', cliente_id=cliente.id) }}">+ Nueva receta</a>
+  </div>
+  {% if cliente.recetas %}
+    <table>
+      <thead>
+        <tr><th>Fecha</th><th>Tipo de lente</th><th>OD (esf/cil/eje)</th><th>OI (esf/cil/eje)</th><th>DP</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for r in cliente.recetas %}
+          <tr>
+            <td>{{ r.fecha|fecha }}</td>
+            <td>{{ r.tipo_lente or '—' }}</td>
+            <td>{{ r.od_esfera or '—' }} / {{ r.od_cilindro or '—' }} / {{ r.od_eje or '—' }}</td>
+            <td>{{ r.oi_esfera or '—' }} / {{ r.oi_cilindro or '—' }} / {{ r.oi_eje or '—' }}</td>
+            <td>{{ r.distancia_pupilar or '—' }}</td>
+            <td>
+              <a href="{{ url_for('main.editar_receta', receta_id=r.id) }}">Editar</a>
+              <form class="inline-form" method="post" action="{{ url_for('main.eliminar_receta', receta_id=r.id) }}"
+                    onsubmit="return confirm('¿Eliminar esta receta?');">
+                <button class="btn btn-danger btn-sm" type="submit">Eliminar</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <div class="card empty">Este cliente todavía no tiene recetas registradas.</div>
+  {% endif %}
+
+  <div class="section-header">
+    <h2>Órdenes de servicio</h2>
+    <a class="btn btn-sm" href="{{ url_for('main.nueva_orden', cliente_id=cliente.id) }}">+ Nueva orden</a>
+  </div>
+  {% if cliente.ordenes %}
+    <table>
+      <thead>
+        <tr><th>Ingreso</th><th>Servicio</th><th>Estado</th><th>Entrega estimada</th><th>Saldo</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for o in cliente.ordenes %}
+          <tr>
+            <td>{{ o.fecha_ingreso|fecha }}</td>
+            <td>{{ o.tipo_servicio }}</td>
+            <td><span class="badge badge-{{ o.estado|lower|replace(' ', '-') }}">{{ o.estado }}</span></td>
+            <td>{{ o.fecha_entrega_estimada|fecha if o.fecha_entrega_estimada else '—' }}</td>
+            <td>{{ '$%.2f'|format(o.saldo) if o.costo is not none else '—' }}</td>
+            <td>
+              <a href="{{ url_for('main.editar_orden', orden_id=o.id) }}">Editar</a>
+              <form class="inline-form" method="post" action="{{ url_for('main.eliminar_orden', orden_id=o.id) }}"
+                    onsubmit="return confirm('¿Eliminar esta orden?');">
+                <button class="btn btn-danger btn-sm" type="submit">Eliminar</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <div class="card empty">Este cliente todavía no tiene órdenes de servicio.</div>
+  {% endif %}
+{% endblock %}

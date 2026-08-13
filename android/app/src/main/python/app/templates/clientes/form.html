@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Editar cliente' if cliente else 'Nuevo cliente' }}{% endblock %}
+{% block content %}
+  {% set data = form or cliente %}
+  <h1>{{ 'Editar cliente' if cliente else 'Nuevo cliente' }}</h1>
+
+  <form class="stacked card" method="post">
+    <div class="form-row">
+      <div>
+        <label for="nombre">Nombre *</label>
+        <input type="text" id="nombre" name="nombre" value="{{ data.nombre if data else '' }}" required>
+      </div>
+      <div>
+        <label for="apellido">Apellido *</label>
+        <input type="text" id="apellido" name="apellido" value="{{ data.apellido if data else '' }}" required>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div>
+        <label for="telefono">Teléfono</label>
+        <input type="text" id="telefono" name="telefono" value="{{ data.telefono if data else '' }}">
+      </div>
+      <div>
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" value="{{ data.email if data else '' }}">
+      </div>
+    </div>
+
+    <label for="direccion">Dirección</label>
+    <input type="text" id="direccion" name="direccion" value="{{ data.direccion if data else '' }}">
+
+    <label for="notas">Notas</label>
+    <textarea id="notas" name="notas">{{ data.notas if data else '' }}</textarea>
+
+    <div class="form-actions">
+      <button class="btn" type="submit">Guardar</button>
+      <a class="btn btn-secondary" href="{{ url_for('main.ver_cliente', cliente_id=cliente.id) if cliente else url_for('main.listar_clientes') }}">Cancelar</a>
+    </div>
+  </form>
+{% endblock %}
