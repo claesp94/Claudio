@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Copia de seguridad{% endblock %}
+{% block content %}
+  <h1>Copia de seguridad</h1>
+  <p class="subtitle">Guardá y restaurá toda la información de clientes, recetas y órdenes.</p>
+
+  <div class="card">
+    <h2 style="margin-top:0;">Descargar copia</h2>
+    <p>Genera un archivo con todos los datos actuales. Guardalo en un lugar seguro (Drive, email, WhatsApp a vos mismo, etc.) por si perdés o cambiás de teléfono.</p>
+    <a class="btn" href="{{ url_for('main.exportar_respaldo') }}">Descargar copia de seguridad</a>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0;">Restaurar desde una copia</h2>
+    <p style="color:#b91c1c;">⚠ Esto reemplaza todos los datos actuales por los del archivo. No se puede deshacer.</p>
+    <form class="stacked" method="post" action="{{ url_for('main.restaurar_respaldo') }}" enctype="multipart/form-data"
+          onsubmit="return confirm('Esto va a borrar los datos actuales y reemplazarlos por los del archivo. ¿Continuar?');">
+      <label for="archivo">Archivo de respaldo (.json)</label>
+      <input type="file" id="archivo" name="archivo" accept="application/json">
+      <div class="form-actions">
+        <button class="btn btn-danger" type="submit">Restaurar</button>
+      </div>
+    </form>
+  </div>
+{% endblock %}

@@ -16,7 +16,16 @@
   </div>
 
   <div class="card detail-grid">
-    <div><div class="label">Teléfono</div><div class="value">{{ cliente.telefono or '—' }}</div></div>
+    <div>
+      <div class="label">Teléfono</div>
+      <div class="value">
+        {{ cliente.telefono or '—' }}
+        {% if cliente.telefono %}
+          {% set saludo = whatsapp_url(cliente.telefono, 'Hola ' ~ cliente.nombre ~ ', te contactamos desde la óptica.') %}
+          <a class="btn btn-sm btn-secondary" href="{{ saludo }}" target="_blank" rel="noopener">WhatsApp</a>
+        {% endif %}
+      </div>
+    </div>
     <div><div class="label">Email</div><div class="value">{{ cliente.email or '—' }}</div></div>
     <div><div class="label">Dirección</div><div class="value">{{ cliente.direccion or '—' }}</div></div>
     {% if cliente.notas %}
@@ -75,6 +84,10 @@
             <td>{{ o.saldo|gs if o.costo is not none else '—' }}</td>
             <td>
               <a href="{{ url_for('main.editar_orden', orden_id=o.id) }}">Editar</a>
+              {% if cliente.telefono %}
+                {% set mensaje = 'Hola ' ~ cliente.nombre ~ ', tu pedido de ' ~ o.tipo_servicio ~ (' ya está listo para retirar.' if o.estado == 'Listo para entrega' else ' está ' ~ o.estado|lower ~ '.') %}
+                <a class="btn btn-sm btn-secondary" href="{{ whatsapp_url(cliente.telefono, mensaje) }}" target="_blank" rel="noopener">WhatsApp</a>
+              {% endif %}
               <form class="inline-form" method="post" action="{{ url_for('main.eliminar_orden', orden_id=o.id) }}"
                     onsubmit="return confirm('¿Eliminar esta orden?');">
                 <button class="btn btn-danger btn-sm" type="submit">Eliminar</button>

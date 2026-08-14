@@ -1,7 +1,11 @@
+import json
+import re
 from datetime import datetime, date
+from urllib.parse import quote
 
-from flask import Blueprint, render_template, request, redirect, url_for, flash
+from flask import Blueprint, render_template, request, redirect, url_for, flash, Response
 
+from . import backup
 from .models import (
     db,
     Cliente,
@@ -42,6 +46,20 @@ def format_gs(value):
     if value is None:
         return "—"
     return "Gs. " + f"{round(value):,}".replace(",", ".")
+
+
+@bp.app_template_global("whatsapp_url")
+def whatsapp_url(telefono, mensaje):
+    if not telefono:
+        return None
+    digitos = re.sub(r"\D", "", telefono)
+    if not digitos:
+        return None
+    if digitos.startswith("0"):
+        digitos = "595" + digitos[1:]
+    elif not digitos.startswith("595"):
+        digitos = "595" + digitos
+    return f"https://wa.me/{digitos}?text={quote(mensaje)}"
 
 
 @bp.route("/")
@@ -344,3 +362,42 @@ def eliminar_orden(orden_id):
     db.session.commit()
     flash("Orden eliminada.", "success")
     return redirect(url_for("main.ver_cliente", cliente_id=cliente_id))
+
+
+# ---------------------------------------------------------------------------
+# Copia de seguridad
+# ---------------------------------------------------------------------------
+
+@bp.route("/respaldo")
+def respaldo():
+    return render_template("respaldo/index.html")
+
+
+@bp.route("/respaldo/exportar")
+def exportar_respaldo():
+    data = backup.export_data()
+    payload = json.dumps(data, ensure_ascii=False, indent=2)
+    filename = f"respaldo_optica_{datetime.now().strftime('%Y%m%d_%H%M')}.json"
+    return Response(
+        payload,
+        mimetype="application/json",
+        headers={"Content-Disposition": f"attachment; filename={filename}"},
+    )
+
+
+@bp.route("/respaldo/restaurar", methods=["POST"])
+def restaurar_respaldo():
+    archivo = request.files.get("archivo")
+    if not archivo or not archivo.filename:
+        flash("Seleccioná un archivo de respaldo para restaurar.", "error")
+        return redirect(url_for("main.respaldo"))
+
+    try:
+        data = json.load(archivo.stream)
+        backup.import_data(data)
+    except (ValueError, KeyError, TypeError):
+        flash("El archivo no es un respaldo válido.", "error")
+        return redirect(url_for("main.respaldo"))
+
+    flash("Datos restaurados desde el respaldo.", "success")
+    return redirect(url_for("main.dashboard"))
