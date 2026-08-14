@@ -3,8 +3,8 @@
   --card: #ffffff;
   --text: #1f2a37;
   --muted: #6b7280;
-  --primary: #2563eb;
-  --primary-dark: #1d4ed8;
+  --primary: #9e2335;
+  --primary-dark: #7c1b29;
   --border: #e2e8f0;
   --success: #15803d;
   --success-bg: #dcfce7;
@@ -37,6 +37,14 @@ body {
   font-size: 1.1rem;
   color: var(--text);
   text-decoration: none;
+  display: flex;
+  align-items: center;
+}
+
+.brand-logo {
+  height: 42px;
+  width: auto;
+  display: block;
 }
 
 .topbar nav a {

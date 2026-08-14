@@ -1,7 +1,7 @@
 <resources>
     <style name="Theme.OpticaControl" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-        <item name="colorPrimary">#2563eb</item>
-        <item name="colorPrimaryDark">#1d4ed8</item>
-        <item name="android:statusBarColor">#2563eb</item>
+        <item name="colorPrimary">#9e2335</item>
+        <item name="colorPrimaryDark">#7c1b29</item>
+        <item name="android:statusBarColor">#9e2335</item>
     </style>
 </resources>
