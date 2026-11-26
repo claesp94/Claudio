@@ -43,3 +43,22 @@ app/
   static/css/      # estilos
 run.py            # punto de entrada
 ```
+
+## Tienda online (`tienda/`)
+
+Sitio estático de venta online (armazones, gafas de sol, lentes de contacto,
+cristales y accesorios). No necesita servidor ni base de datos: se puede abrir
+`tienda/index.html` directamente o publicarlo gratis en GitHub Pages, Netlify, etc.
+
+- Catálogo con categorías, subcategorías, buscador y orden por precio.
+- Carrusel de promociones y secciones con pestañas en la portada.
+- Precios en guaraníes, ofertas con precio anterior tachado y % de descuento.
+- Carrito y "Mi lista" (favoritos) guardados en el navegador del cliente.
+- El pedido (delivery o retiro, forma de pago, receta) se envía por WhatsApp
+  con el detalle y el total ya armados.
+
+**Para personalizar** editá `tienda/js/productos.js`:
+`NEGOCIO` (WhatsApp, teléfono, dirección, horario, redes, costo de delivery),
+`PRODUCTOS` (nombre, precio, precio anterior, foto) y `BANNERS`.
+Para usar fotos reales, guardalas en `tienda/img/productos/` y poné
+`foto: "img/productos/archivo.jpg"` en cada producto.
